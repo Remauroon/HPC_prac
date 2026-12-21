@@ -1,0 +1,37 @@
+Далее M, N - размеры сетки, tol - желаемая точность остановы, maxIter - максимальное количество итераций, P - количество процессов, T - количество нитей.
+Во время запусков на Полюсе соответствующие названия файлов были иными, но компиляция и постановкав очередь были аналогичными.
+
+base_solution.cpp (последовательный код):
+Компиляция: g++ base_solution.cpp
+Очередь: mpisubmit.pl -p 1 a.out -- M N tol maxIter
+
+openmp_solution.cpp (OpenMP часть):
+Компиляция: xlc++_r openmp_solution.cpp
+Очередь: mpisubmit.pl -p (T > 8 ? 4 : 1) -t T a.out M N tol maxIter T
+ИЛИ
+bsub < OpenMP_job.lsf
+OpenMP_job.lsf:
+#BSUB -n [T/8] + 1
+#BSUB -W 00:15
+#BSUB -o "my_job.%J.out"
+#BSUB -e "my_job.%J.err"
+#BSUB -R "span[hosts=1]"
+OMP_NUM_THREADS=T ./a.out M N tol maxIter T
+
+-----------------------
+module load SpectrumMPI
+-----------------------
+
+mpi_solution.cpp (MPI часть):
+Компиляция: mpixlC mpi_solution.cpp
+Очередь: mpisubmit.pl -p P a.out -- M N tol maxIter
+
+hybrid_solution.cpp (OpenMP + MPI часть):
+Компиляция: mpixlC -qsmp=omp hybrid_solution.cpp
+Очередь: mpisubmit.pl -p P -t T a.out -- M N tol maxIter T
+
+cuda_solution.cpp (CUDA часть):
+Компиляция и сборка - отдельный makefile, находится в папке с решением
+Очередь: mpisubmit.pl -p P -g ./a.out -- M N tol maxIter
+
+
