@@ -30,7 +30,7 @@ hybrid_solution.cpp (OpenMP + MPI часть):
 Компиляция: mpixlC -qsmp=omp hybrid_solution.cpp
 Очередь: mpisubmit.pl -p P -t T a.out -- M N tol maxIter T
 
-cuda_solution.cpp (CUDA часть):
+main.cu (CUDA часть):
 Компиляция и сборка - отдельный makefile, находится в папке с решением
 Очередь: bsub -n P -R "span[ptile=2]" -gpu "num=2:mode=exclusive_process:j_exclusive=yes" -o out.%J.txt -e err.%J.txt mpiexec ./poisson_mpi_cuda M N tol maxIter (если P = 2, 4)
 ИЛИ
